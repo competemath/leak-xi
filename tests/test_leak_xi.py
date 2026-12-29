@@ -10,9 +10,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import build_moogle as bm  # noqa: E402
+import mode_router as mr  # noqa: E402
 
 
 class LeakXITests(unittest.TestCase):
+    def test_mode_router_and_allowlist(self):
+        self.assertEqual(mr.resolve_mode_module("surgical-robotics"), "Tengai.Modes.SurgicalRobotics")
+        self.assertEqual(mr.resolve_mode_module("physics"), "Tengai.Modes.Physics")
+        self.assertEqual(mr.resolve_mode_module("control"), "Tengai.Modes.ControlOptimization")
+        self.assertEqual(mr.resolve_mode_module("full"), "Tengai")
+        with self.assertRaises(ValueError):
+            mr.resolve_mode_module("bad-mode; rm -rf /")
+        routed = mr.route_statement_to_mode("TrocarSafeClearance and skewSepProj")
+        self.assertEqual(routed["recommended_mode"], "surgical-robotics")
+        self.assertEqual(routed["mode_module"], "Tengai.Modes.SurgicalRobotics")
     def test_toolchain_and_lakefile_target_tengai_v437(self):
         tc = (ROOT / "indexer" / "lean-toolchain").read_text(encoding="utf-8").strip()
         self.assertEqual(tc, "leanprover/lean4:v4.37.1")

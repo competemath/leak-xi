@@ -1,5 +1,4 @@
 import Lean
-import Tengai
 
 open Lean Meta
 
@@ -197,12 +196,14 @@ end TengaiLoogle
 
 unsafe def main (args : List String) : IO Unit := do
   initSearchPath (← findSysroot)
+  let modeRaw := ((← IO.getEnv "TENGAI_MODE_MODULE").getD "Tengai").trimAscii.toString
+  let rootMod : Name := if modeRaw.isEmpty then `Tengai else modeRaw.toName
   let extraRaw := (← IO.getEnv "TENGAI_EXTRA_IMPORTS").getD ""
   let extraMods : Array Import :=
     (extraRaw.splitOn ",").foldl (init := #[]) fun acc s =>
       let m := s.trimAscii.toString
       if m.isEmpty then acc else acc.push { module := m.toName }
-  let env ← importModules (#[{ module := `Init }, { module := `Tengai }] ++ extraMods) {} (trustLevel := 0)
+  let env ← importModules (#[{ module := `Init }, { module := rootMod }] ++ extraMods) {} (trustLevel := 0)
   let ctx : Core.Context := { fileName := "<tengai-loogle>", fileMap := default }
   let st : Core.State := { env }
   let (index, _) ← (TengaiLoogle.buildIndex).toIO ctx st

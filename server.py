@@ -37,10 +37,12 @@ logger = logging.getLogger("leak-xi")
 HOME = os.environ.get("HOME", "/home/user")
 LOOGLE_DIR = os.environ.get("LOOGLE_DIR", os.path.join(HOME, "indexer"))
 CHROMA_DIR = os.environ.get("CHROMA_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "chroma_db"))
+from mode_router import MOD_NAME_RE, resolve_mode_module, route_statement_to_mode
+
 TOOLCHAIN = os.environ.get("LEAN_TOOLCHAIN", "v4.37.1")
+TENGAI_MODE = os.environ.get("TENGAI_MODE", "full").strip()
 TENGAI_SNAPSHOT_DIR = os.environ.get("TENGAI_SNAPSHOT_DIR", "").strip()
 TENGAI_EXTRA_IMPORTS = os.environ.get("TENGAI_EXTRA_IMPORTS", "").strip()
-MOD_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_']*(\.[A-Za-z_][A-Za-z0-9_']*)*$")
 
 
 def sanitize_extra_imports(raw_csv: str) -> list[str]:
@@ -58,6 +60,7 @@ def sanitize_extra_imports(raw_csv: str) -> list[str]:
 
 def build_loogle_subprocess_env(loogle_dir: str = LOOGLE_DIR, snapshot_dir: str = TENGAI_SNAPSHOT_DIR) -> dict[str, str]:
     env = dict(os.environ)
+    env["TENGAI_MODE_MODULE"] = resolve_mode_module(env.get("TENGAI_MODE", TENGAI_MODE))
     clean_extra = sanitize_extra_imports(env.get("TENGAI_EXTRA_IMPORTS", ""))
     if clean_extra:
         env["TENGAI_EXTRA_IMPORTS"] = ",".join(clean_extra)
@@ -452,6 +455,18 @@ async def tengai_noun_search(noun: str) -> str:
     else:
         out.append("  (none registered on this Noun)")
     return "\n".join(out)
+
+
+@mcp.tool()
+async def tengai_route_mode(statement_or_goal: str) -> str:
+    """
+    SUB-2MS ZERO-LLM TENGAI MODE & TENGOKU SLICE ROUTER: pass a Lean 4 theorem statement
+    or natural-language problem description to select the leanest, fastest isolated
+    `Tengai.Modes.*` specialism (`surgical-robotics`, `physics`, `control-optimization`,
+    `discrete-algebra`, `core`, or `full`) plus any matching mounted `TengaiData.Topic.*`
+    general-mathematics slices.
+    """
+    return json.dumps(route_statement_to_mode(statement_or_goal), indent=2, sort_keys=True)
 
 
 async def main_serve():
