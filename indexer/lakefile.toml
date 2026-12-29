@@ -1,0 +1,12 @@
+name = "tengai-indexer"
+defaultTargets = ["loogle"]
+
+[[require]]
+name = "Tengai"
+git = "https://github.com/competemath/tengai"
+rev = "main"
+
+[[lean_exe]]
+name = "loogle"
+root = "TengaiLoogle"
+supportInterpreter = true

@@ -1,2 +1,5 @@
 __pycache__/
 *.pyc
+.lake/
+indexer/.lake/
+chroma_db/
