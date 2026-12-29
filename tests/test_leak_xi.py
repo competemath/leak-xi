@@ -41,8 +41,8 @@ class LeakXITests(unittest.TestCase):
             self.assertIn("gold_pillar", badges["Tengai.Robotics.demo_pillar"])
             decls = list(bm.iter_decls([(str(pkg), "Tengai", True)], badges))
             self.assertEqual(len(decls), 1)
-            self.assertEqual(decls[0][0], "Tengai.Robotics.demo_pillar")
-            self.assertIn("gold_pillar", decls[0][3])
+            self.assertEqual(decls[0]["name"], "Tengai.Robotics.demo_pillar")
+            self.assertIn("gold_pillar", decls[0]["docstring"])
 
 
 if __name__ == "__main__":
